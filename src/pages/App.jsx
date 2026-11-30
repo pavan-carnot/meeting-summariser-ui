@@ -43,6 +43,7 @@ export default function App() {
   const [transcript, setTranscript] = useState('');
   const [transcriptData, setTranscriptData] = useState(null);
   const [detectedLanguage, setDetectedLanguage] = useState(null);
+  const [summaryLanguage, setSummaryLanguage] = useState('same_as_meeting');
   const [isLongRecording, setIsLongRecording] = useState(false);
 
   const [audioBlob, setAudioBlob] = useState(null);
@@ -159,7 +160,8 @@ export default function App() {
       const { job_id } = await summarize({
         transcript: txt,
         participants: parts,
-        language: detectedLanguage || null,
+        detectedAudioLanguage: detectedLanguage || null,
+        summaryLanguage,
         isLongRecording,
         additionalContext,
       });
@@ -172,7 +174,7 @@ export default function App() {
       setSummary(final.result || final);
       setActiveView('report');
     } catch (e) {
-      setSummaryError(e.message || 'Summary generation failed');
+      setSummaryError(typeof e.response?.data?.detail === 'string' ? e.response.data.detail : (e.message || 'Summary generation failed'));
     } finally {
       setSummaryBusy(false);
     }
@@ -288,6 +290,9 @@ export default function App() {
           {activeView === 'transcript' && (
             <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
               <GenerateBar
+                summaryLanguage={summaryLanguage}
+                onSummaryLanguageChange={setSummaryLanguage}
+                languages={languages}
                 participants={participants}
                 onParticipantsChange={setParticipants}
                 context={additionalContext}

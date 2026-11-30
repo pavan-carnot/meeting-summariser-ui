@@ -1,3 +1,4 @@
+import { DISABLE_TIER_LIMITS } from '../testingConfig.js';
 import React from 'react';
 import { Crown, Sparkles, Lock } from 'lucide-react';
 
@@ -33,7 +34,7 @@ export default function TierSwitcher({
           color: isPremium ? '#92400e' : '#0d9488',
         }}>
           {isPremium ? <Crown size={14} color="#d97706" /> : <Sparkles size={14} color="#0d9488" />}
-          {isPremium ? 'Premium Tier (Restricted)' : 'Free Demo Tier'}
+          {isPremium ? (DISABLE_TIER_LIMITS ? 'Premium Tier' : 'Premium Tier (Restricted)') : 'Free Demo Tier'}
         </div>
         {activeLimitsText && (
           <span style={{ fontSize: 13, color: '#64748b', fontWeight: 500 }}>
@@ -63,7 +64,7 @@ export default function TierSwitcher({
           <button
             type="button"
             onClick={() => {
-              onOpenPaywall('Premium Tier is currently restricted. Payment gateway integration is in progress.');
+              DISABLE_TIER_LIMITS ? onTierChange('premium') : onOpenPaywall('Premium Tier is currently restricted. Payment gateway integration is in progress.');
             }}
             style={{
               padding: '6px 12px', borderRadius: 8, border: 'none',
@@ -74,14 +75,14 @@ export default function TierSwitcher({
               boxShadow: isPremium ? '0 2px 6px rgba(217,119,6,0.2)' : 'none',
             }}
           >
-            Premium <Lock size={11} color="#94a3b8" />
+            Premium {!DISABLE_TIER_LIMITS && <Lock size={11} color="#94a3b8" />}
           </button>
         </div>
 
         {/* Subscription Status Badge / Upgrade CTA */}
         <button
           type="button"
-          onClick={() => onOpenPaywall('Premium Tier is currently restricted. Payment gateway integration is in progress.')}
+          onClick={() => DISABLE_TIER_LIMITS ? onTierChange('premium') : onOpenPaywall('Premium Tier is currently restricted. Payment gateway integration is in progress.')}
           style={{
             background: '#fef3c7',
             color: '#92400e',
@@ -93,7 +94,7 @@ export default function TierSwitcher({
             transition: 'all 0.2s ease',
           }}
         >
-          <Crown size={13} color="#d97706" /> Premium Tier 🔒
+          <Crown size={13} color="#d97706" /> {DISABLE_TIER_LIMITS ? 'Premium Tier' : 'Premium Tier 🔒'}
         </button>
       </div>
     </div>

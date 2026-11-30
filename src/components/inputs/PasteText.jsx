@@ -1,3 +1,4 @@
+import { DISABLE_TIER_LIMITS } from '../../testingConfig.js';
 import React, { useState } from 'react';
 import { Card, Label, Button } from '../Card.jsx';
 import TierSwitcher from '../TierSwitcher.jsx';
@@ -10,7 +11,7 @@ export default function PasteText({ onChange }) {
   const [paywallReason, setPaywallReason] = useState('');
 
   const handleTierChange = (newTier) => {
-    if (newTier === 'premium' || newTier === 'premiere') {
+    if (!DISABLE_TIER_LIMITS && (newTier === 'premium' || newTier === 'premiere')) {
       setPaywallReason('Premium Tier is currently restricted. Payment gateway integration is in progress.');
       setShowPaywall(true);
       return;
@@ -19,7 +20,7 @@ export default function PasteText({ onChange }) {
   };
 
   const maxChars = tier === 'premium' ? 50000 : 5000;
-  const isOverLimit = text.length > maxChars;
+  const isOverLimit = !DISABLE_TIER_LIMITS && text.length > maxChars;
 
   return (
     <Card>
@@ -32,7 +33,7 @@ export default function PasteText({ onChange }) {
           setPaywallReason(reason);
           setShowPaywall(true);
         }}
-        activeLimitsText={tier === 'free' ? 'Max 5,000 chars on Free Demo' : 'Up to 50,000 chars on Premium'}
+        activeLimitsText={DISABLE_TIER_LIMITS ? 'No plan limits — testing' : tier === 'free' ? 'Max 5,000 chars on Free Demo' : 'Up to 50,000 chars on Premium'}
       />
 
       <Label>Meeting transcript</Label>
@@ -58,7 +59,7 @@ export default function PasteText({ onChange }) {
         marginTop: 8, fontSize: 13,
       }}>
         <span style={{ color: isOverLimit ? '#ef4444' : '#64748b', fontWeight: isOverLimit ? 700 : 400 }}>
-          {text.length.toLocaleString()} / {maxChars.toLocaleString()} characters
+          {text.length.toLocaleString()} {DISABLE_TIER_LIMITS ? 'characters' : `/ ${maxChars.toLocaleString()} characters`}
         </span>
 
         {isOverLimit && tier === 'free' && (

@@ -11,6 +11,7 @@ export default function GenerateBar({
   onSubmit, canSubmit, busy,
   progress, statusMessage,
   hasSummary,
+  summaryLanguage, onSummaryLanguageChange, languages = [],
 }) {
   const [contextOpen, setContextOpen] = useState(!!context);
   const [chipDraft, setChipDraft] = useState('');
@@ -42,6 +43,17 @@ export default function GenerateBar({
       padding: '14px 16px', display: 'flex', flexDirection: 'column', gap: 12,
       boxShadow: '0 2px 6px rgba(17,17,17,0.04)',
     }}>
+      <label style={{ display: 'flex', gap: 10, alignItems: 'center', fontSize: 14 }}>
+        Summary language
+        <select aria-label="Summary language" value={summaryLanguage} disabled={busy}
+          onChange={(e) => onSummaryLanguageChange(e.target.value)}
+          style={{ padding: 8, border: '1px solid #cbd5e1', borderRadius: 8 }}>
+          <option value="same_as_meeting">Same as meeting</option>
+          {languages.filter((l) => l.code !== 'auto').map((l) => (
+            <option key={l.code} value={l.code}>{l.name}</option>
+          ))}
+        </select>
+      </label>
       {/* Row 1: participants + CTA */}
       <div style={{ display: 'flex', alignItems: 'center', gap: 14, flexWrap: 'wrap' }}>
         <div style={{

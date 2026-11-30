@@ -1,3 +1,4 @@
+import { DISABLE_TIER_LIMITS } from '../../testingConfig.js';
 import React, { useRef, useState } from 'react';
 import { FileUp, X } from 'lucide-react';
 import { Card, Button } from '../Card.jsx';
@@ -17,7 +18,7 @@ export default function UploadText({ onLoaded }) {
   const inputRef = useRef(null);
 
   const handleTierChange = (newTier) => {
-    if (newTier === 'premium' || newTier === 'premiere') {
+    if (!DISABLE_TIER_LIMITS && (newTier === 'premium' || newTier === 'premiere')) {
       setPaywallReason('Premium Tier is currently restricted. Payment gateway integration is in progress.');
       setShowPaywall(true);
       return;
@@ -35,7 +36,7 @@ export default function UploadText({ onLoaded }) {
     }
 
     const fileSizeMB = f.size / (1024 * 1024);
-    if (fileSizeMB > maxMB) {
+    if (!DISABLE_TIER_LIMITS && fileSizeMB > maxMB) {
       if (tier === 'free') {
         setPaywallReason(`File size is ${fileSizeMB.toFixed(1)} MB. Free Demo limit is 1 MB.`);
         setShowPaywall(true);
@@ -75,7 +76,7 @@ export default function UploadText({ onLoaded }) {
           setPaywallReason(reason);
           setShowPaywall(true);
         }}
-        activeLimitsText={tier === 'free' ? 'Max 1 MB .txt file on Free Demo' : 'Up to 10 MB on Premium'}
+        activeLimitsText={DISABLE_TIER_LIMITS ? 'No plan limits — testing' : tier === 'free' ? 'Max 1 MB .txt file on Free Demo' : 'Up to 10 MB on Premium'}
       />
 
       <div

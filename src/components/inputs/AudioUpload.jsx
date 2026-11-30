@@ -1,3 +1,4 @@
+import { DISABLE_TIER_LIMITS } from '../../testingConfig.js';
 import React, { useRef, useState, useEffect } from 'react';
 import { Upload, X, ShieldAlert, Sparkles, Crown, CheckCircle2, Lock, Zap, CreditCard, LockKeyhole, Loader2, ArrowRight } from 'lucide-react';
 import { Card, Label, Button, ProgressBar } from '../Card.jsx';
@@ -93,7 +94,7 @@ export default function AudioUpload({ languages, onComplete }) {
     setFileMeta({ durationSec, sizeMB });
 
     // File Size Check
-    if (sizeMB > limits.maxSizeMB) {
+    if (!DISABLE_TIER_LIMITS && sizeMB > limits.maxSizeMB) {
       setIsLimitError(true);
       setError(
         `File size (${sizeMB.toFixed(1)} MB) exceeds the ${limits.name} limit of ${limits.maxSizeMB} MB.`
@@ -102,7 +103,7 @@ export default function AudioUpload({ languages, onComplete }) {
     }
 
     // Duration Check (only if audio metadata was extracted)
-    if (durationSec > 0 && durationSec > limits.maxDurationSec) {
+    if (!DISABLE_TIER_LIMITS && durationSec > 0 && durationSec > limits.maxDurationSec) {
       const mins = (durationSec / 60).toFixed(1);
       const maxMins = Math.floor(limits.maxDurationSec / 60);
       setIsLimitError(true);
@@ -134,7 +135,7 @@ export default function AudioUpload({ languages, onComplete }) {
   };
 
   const handleTierChange = async (newTier) => {
-    if (newTier === 'premiere' && !isSubscribed) {
+    if (!DISABLE_TIER_LIMITS && newTier === 'premiere' && !isSubscribed) {
       openPaywallModal();
       return;
     }
@@ -185,7 +186,7 @@ export default function AudioUpload({ languages, onComplete }) {
   const process = async () => {
     if (!file) return;
 
-    if (tier === 'premiere' && !isSubscribed) {
+    if (!DISABLE_TIER_LIMITS && tier === 'premiere' && !isSubscribed) {
       openPaywallModal();
       return;
     }
@@ -327,7 +328,7 @@ export default function AudioUpload({ languages, onComplete }) {
             </button>
             <button
               type="button"
-              onClick={() => openPaywallModal()}
+              onClick={() => DISABLE_TIER_LIMITS ? handleTierChange('premium') : openPaywallModal()}
               style={{
                 padding: '6px 14px',
                 borderRadius: 8,
@@ -344,7 +345,7 @@ export default function AudioUpload({ languages, onComplete }) {
                 gap: 6,
               }}
             >
-              <Crown size={14} color="#94a3b8" /> Premium <Lock size={12} style={{ opacity: 0.7 }} />
+              <Crown size={14} color="#94a3b8" /> Premium {!DISABLE_TIER_LIMITS && <Lock size={12} style={{ opacity: 0.7 }} />}
             </button>
           </div>
         </div>
@@ -352,7 +353,7 @@ export default function AudioUpload({ languages, onComplete }) {
         <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
           <button
             type="button"
-            onClick={openPaywallModal}
+            onClick={() => DISABLE_TIER_LIMITS ? handleTierChange('premium') : openPaywallModal()}
             style={{
               fontSize: 12.5,
               fontWeight: 600,
@@ -368,7 +369,7 @@ export default function AudioUpload({ languages, onComplete }) {
               boxShadow: '0 2px 6px rgba(217,119,6,0.2)',
             }}
           >
-            <Crown size={13} color="#d97706" /> Premium Tier 🔒
+            <Crown size={13} color="#d97706" /> {DISABLE_TIER_LIMITS ? 'Premium Tier' : 'Premium Tier 🔒'}
           </button>
 
           <div style={{
@@ -380,7 +381,7 @@ export default function AudioUpload({ languages, onComplete }) {
             color: activeLimit.badgeColor,
             border: `1px solid ${activeLimit.badgeColor}33`,
           }}>
-            ⚡ Free Demo: Max 5 mins · 50 MB
+            {DISABLE_TIER_LIMITS ? 'No plan limits — testing' : '⚡ Free Demo: Max 5 mins · 50 MB'}
           </div>
         </div>
       </div>
@@ -430,7 +431,7 @@ export default function AudioUpload({ languages, onComplete }) {
           {file ? file.name : 'Drop audio here, or click to browse'}
         </div>
         <div style={{ fontSize: 12.5, color: '#94a3b8', marginTop: 4 }}>
-          WAV · MP3 · M4A (Max {activeLimit.maxSizeMB} MB &amp; {activeLimit.maxDurationSec / 60} mins on {activeLimit.name})
+          WAV · MP3 · M4A {DISABLE_TIER_LIMITS ? '(No plan limits)' : `(Max ${activeLimit.maxSizeMB} MB & ${activeLimit.maxDurationSec / 60} mins on ${activeLimit.name})`}
         </div>
 
         {fileMeta && (
@@ -502,7 +503,7 @@ export default function AudioUpload({ languages, onComplete }) {
             <div style={{ borderTop: '1px solid #fca5a5', paddingTop: 10, display: 'flex', justifyContent: 'flex-end' }}>
               <button
                 type="button"
-                onClick={openPaywallModal}
+                onClick={() => DISABLE_TIER_LIMITS ? handleTierChange('premium') : openPaywallModal()}
                 style={{
                   background: '#7c3aed',
                   color: '#fff',

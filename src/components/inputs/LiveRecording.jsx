@@ -1,3 +1,4 @@
+import { DISABLE_TIER_LIMITS } from '../../testingConfig.js';
 import React, { useRef, useState } from 'react';
 import { Mic, Square } from 'lucide-react';
 import { Card, Label, Button, ProgressBar } from '../Card.jsx';
@@ -30,7 +31,7 @@ export default function LiveRecording({ languages, onComplete }) {
   const startTimeRef = useRef(0);
 
   const handleTierChange = (newTier) => {
-    if (newTier === 'premium' || newTier === 'premiere') {
+    if (!DISABLE_TIER_LIMITS && (newTier === 'premium' || newTier === 'premiere')) {
       setPaywallReason('Premium Tier is currently restricted. Payment gateway integration is in progress.');
       setShowPaywall(true);
       return;
@@ -83,7 +84,7 @@ export default function LiveRecording({ languages, onComplete }) {
         setElapsed(curElapsed);
 
         // Auto-stop at tier duration limit
-        if (curElapsed >= maxDurationSec) {
+        if (!DISABLE_TIER_LIMITS && curElapsed >= maxDurationSec) {
           stop();
           if (tier === 'free') {
             setPaywallReason('Free Demo live recording limit (5 minutes) reached.');
@@ -119,7 +120,7 @@ export default function LiveRecording({ languages, onComplete }) {
         language,
         isLongRecording: isLong,
         tier,
-        isSubscribed,
+        isSubscribed: false,
       });
       const finalStatus = await pollJob(job_id, {
         onUpdate: (s) => {
@@ -162,7 +163,7 @@ export default function LiveRecording({ languages, onComplete }) {
           setPaywallReason(reason);
           setShowPaywall(true);
         }}
-        activeLimitsText={tier === 'free' ? 'Max 5 mins on Free Demo' : 'Up to 3 hours on Premium'}
+        activeLimitsText={DISABLE_TIER_LIMITS ? 'No plan limits — testing' : tier === 'free' ? 'Max 5 mins on Free Demo' : 'Up to 3 hours on Premium'}
       />
 
       <div className="app-form-2col" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16, marginBottom: 16 }}>

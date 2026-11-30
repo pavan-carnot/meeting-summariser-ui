@@ -77,13 +77,19 @@ export async function getTiersConfig() {
   }
 }
 
-export async function uploadAudio(file, { language, isLongRecording = false, tier = 'free', isSubscribed = false } = {}) {
+export async function uploadAudio(file, { language, isLongRecording = false, tier = 'free', isSubscribed = false, participants = [] } = {}) {
   const fd = new FormData();
   fd.append('file', file);
   if (language && language !== 'auto') fd.append('language', language);
   fd.append('is_long_recording', String(isLongRecording));
   fd.append('tier', tier);
   fd.append('is_subscribed', String(isSubscribed));
+  // Pass participant names so the backend can inject them into Whisper's initial_prompt
+  // and run the post-transcription name corrector.
+  if (participants && participants.length > 0) {
+    const named = participants.filter((p) => !/^speaker\s*\d+$/i.test(p.trim()));
+    if (named.length > 0) fd.append('participants', named.join(','));
+  }
   const { data } = await api.post('/api/upload-audio', fd, {
     timeout: 600000,
   });
@@ -102,7 +108,7 @@ export async function extractParticipants(transcript) {
   return data;
 }
 
-export async function summarize({ transcript, participants, language, isLongRecording, additionalContext }) {
+export async function summarize({ transcript, participants, language, summaryLanguage, detectedAudioLanguage, isLongRecording, additionalContext }) {
   const payload = {
     transcript,
     participants: Array.isArray(participants)
@@ -111,6 +117,8 @@ export async function summarize({ transcript, participants, language, isLongReco
     language: !language || language === 'auto' ? null : language,
     is_long_recording: !!isLongRecording,
     additional_context: additionalContext || null,
+    summary_language: summaryLanguage || null,
+    detected_audio_language: detectedAudioLanguage || null,
   };
   const { data } = await api.post('/api/summarize', payload);
   return data;
