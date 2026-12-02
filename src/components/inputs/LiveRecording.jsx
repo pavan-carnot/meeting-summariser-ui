@@ -4,6 +4,7 @@ import { Card, Label, Button, ProgressBar } from '../Card.jsx';
 import { uploadAudio, pollJob } from '../../api/client.js';
 import TierSwitcher from '../TierSwitcher.jsx';
 import PaywallModal from '../PaywallModal.jsx';
+import { DISABLE_TIER_LIMITS } from '../../testingConfig.js';
 
 export default function LiveRecording({ languages, onComplete }) {
   const [tier, setTier] = useState('free');
@@ -38,7 +39,7 @@ export default function LiveRecording({ languages, onComplete }) {
     setTier(newTier);
   };
 
-  const maxDurationSec = tier === 'premium' ? 10800 : 300; // 5 mins on Free Demo vs 3 hours on Premium
+  const maxDurationSec = DISABLE_TIER_LIMITS ? Infinity : (tier === 'premium' ? 10800 : 300);
 
   const start = async () => {
     setError(null);
@@ -119,7 +120,7 @@ export default function LiveRecording({ languages, onComplete }) {
         language,
         isLongRecording: isLong,
         tier,
-        isSubscribed,
+        isSubscribed: DISABLE_TIER_LIMITS,
       });
       const finalStatus = await pollJob(job_id, {
         onUpdate: (s) => {
@@ -154,16 +155,18 @@ export default function LiveRecording({ languages, onComplete }) {
   return (
     <Card>
       {/* Tier Switcher */}
-      <TierSwitcher
-        tier={tier}
-        onTierChange={handleTierChange}
-        isSubscribed={false}
-        onOpenPaywall={(reason) => {
-          setPaywallReason(reason);
-          setShowPaywall(true);
-        }}
-        activeLimitsText={tier === 'free' ? 'Max 5 mins on Free Demo' : 'Up to 3 hours on Premium'}
-      />
+      {!DISABLE_TIER_LIMITS && (
+        <TierSwitcher
+          tier={tier}
+          onTierChange={handleTierChange}
+          isSubscribed={false}
+          onOpenPaywall={(reason) => {
+            setPaywallReason(reason);
+            setShowPaywall(true);
+          }}
+          activeLimitsText={tier === 'free' ? 'Max 5 mins on Free Demo' : 'Up to 3 hours on Premium'}
+        />
+      )}
 
       <div className="app-form-2col" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16, marginBottom: 16 }}>
         <div>
@@ -239,11 +242,13 @@ export default function LiveRecording({ languages, onComplete }) {
       )}
 
       {/* Paywall Modal */}
-      <PaywallModal
-        isOpen={showPaywall}
-        onClose={() => setShowPaywall(false)}
-        limitReason={paywallReason}
-      />
+      {!DISABLE_TIER_LIMITS && (
+        <PaywallModal
+          isOpen={showPaywall}
+          onClose={() => setShowPaywall(false)}
+          limitReason={paywallReason}
+        />
+      )}
     </Card>
   );
 }

@@ -1,4 +1,5 @@
 import axios from 'axios';
+import { DISABLE_TIER_LIMITS } from '../testingConfig.js';
 
 // In dev, we leave baseURL empty so the Vite proxy (/api → backend) handles it.
 // In production, VITE_API_URL from .env is the direct backend origin.
@@ -70,6 +71,13 @@ export async function getTiersConfig() {
     const { data } = await api.get('/api/tiers');
     return data;
   } catch {
+    if (DISABLE_TIER_LIMITS) {
+      return {
+        disable_tier_limits: true,
+        free: { name: 'Unlimited', max_duration_sec: 864000, max_size_mb: 10240 },
+        premium: { name: 'Unlimited', max_duration_sec: 864000, max_size_mb: 10240 },
+      };
+    }
     return {
       free: { name: 'Free Demo', max_duration_sec: 300, max_size_mb: 50 },
       premium: { name: 'Premium', max_duration_sec: 10800, max_size_mb: 500 },
@@ -85,7 +93,7 @@ export async function uploadAudio(file, { language, isLongRecording = false, tie
   fd.append('tier', tier);
   fd.append('is_subscribed', String(isSubscribed));
   const { data } = await api.post('/api/upload-audio', fd, {
-    timeout: 600000,
+    timeout: DISABLE_TIER_LIMITS ? 0 : 600000,
   });
   return data;
 }

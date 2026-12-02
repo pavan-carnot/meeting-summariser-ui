@@ -3,6 +3,7 @@ import { Upload, X, ShieldAlert, Sparkles, Crown, CheckCircle2, Lock, Zap, Credi
 import { Card, Label, Button, ProgressBar } from '../Card.jsx';
 import { uploadAudio, pollJob } from '../../api/client.js';
 import PaywallModal from '../PaywallModal.jsx';
+import { DISABLE_TIER_LIMITS } from '../../testingConfig.js';
 
 const TIER_LIMITS = {
   free: {
@@ -100,6 +101,12 @@ export default function AudioUpload({ languages, onComplete, preloadedFile, onPr
 
     setFileMeta({ durationSec, sizeMB });
 
+    if (DISABLE_TIER_LIMITS) {
+      setError(null);
+      setIsLimitError(false);
+      return true;
+    }
+
     // File Size Check
     if (sizeMB > limits.maxSizeMB) {
       setIsLimitError(true);
@@ -188,15 +195,13 @@ export default function AudioUpload({ languages, onComplete, preloadedFile, onPr
     setFileMeta({ durationSec: 222, sizeMB: 14.8 });
     setIsSampleDemo(true);
     setError(null);
-    if (!f) {
-      onPreloadConsumed?.();
-    }
+    onPreloadConsumed?.();
   };
 
   const process = async () => {
     if (!file) return;
 
-    if (tier === 'premiere' && !isSubscribed) {
+    if (!DISABLE_TIER_LIMITS && tier === 'premiere' && !isSubscribed) {
       openPaywallModal();
       return;
     }
@@ -302,103 +307,123 @@ export default function AudioUpload({ languages, onComplete, preloadedFile, onPr
   return (
     <Card>
       {/* Tier Switcher & Subscription Status Bar */}
-      <div style={{
-        marginBottom: 20,
-        padding: '12px 16px',
-        background: '#f8fafc',
-        borderRadius: 12,
-        border: '1px solid #e2e8f0',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'space-between',
-        flexWrap: 'wrap',
-        gap: 12,
-      }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-          <span style={{ fontSize: 13, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '.05em', color: '#64748b' }}>
-            Plan Tier:
-          </span>
-          <div style={{ display: 'inline-flex', background: '#e2e8f0', padding: 3, borderRadius: 10 }}>
-            <button
-              type="button"
-              onClick={() => handleTierChange('free')}
-              style={{
-                padding: '6px 14px',
-                borderRadius: 8,
-                fontSize: 13,
-                fontWeight: 600,
-                border: 'none',
-                cursor: 'pointer',
-                transition: 'all .2s ease',
-                background: tier === 'free' ? '#fff' : 'transparent',
-                color: tier === 'free' ? '#0d9488' : '#64748b',
-                boxShadow: tier === 'free' ? '0 1px 3px rgba(0,0,0,0.1)' : 'none',
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: 6,
-              }}
-            >
-              <Sparkles size={14} /> Free Demo
-            </button>
-            <button
-              type="button"
-              onClick={() => openPaywallModal()}
-              style={{
-                padding: '6px 14px',
-                borderRadius: 8,
-                fontSize: 13,
-                fontWeight: 600,
-                border: 'none',
-                cursor: 'pointer',
-                transition: 'all .2s ease',
-                background: tier === 'premium' ? '#f3e8ff' : 'transparent',
-                color: tier === 'premium' ? '#6b21a8' : '#64748b',
-                boxShadow: tier === 'premium' ? '0 2px 6px rgba(192,132,252,0.3)' : 'none',
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: 6,
-              }}
-            >
-              <Crown size={14} color="#94a3b8" /> Premium <Lock size={12} style={{ opacity: 0.7 }} />
-            </button>
+      {!DISABLE_TIER_LIMITS ? (
+        <div style={{
+          marginBottom: 20,
+          padding: '12px 16px',
+          background: '#f8fafc',
+          borderRadius: 12,
+          border: '1px solid #e2e8f0',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          flexWrap: 'wrap',
+          gap: 12,
+        }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+            <span style={{ fontSize: 13, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '.05em', color: '#64748b' }}>
+              Plan Tier:
+            </span>
+            <div style={{ display: 'inline-flex', background: '#e2e8f0', padding: 3, borderRadius: 10 }}>
+              <button
+                type="button"
+                onClick={() => handleTierChange('free')}
+                style={{
+                  padding: '6px 14px',
+                  borderRadius: 8,
+                  fontSize: 13,
+                  fontWeight: 600,
+                  border: 'none',
+                  cursor: 'pointer',
+                  transition: 'all .2s ease',
+                  background: tier === 'free' ? '#fff' : 'transparent',
+                  color: tier === 'free' ? '#0d9488' : '#64748b',
+                  boxShadow: tier === 'free' ? '0 1px 3px rgba(0,0,0,0.1)' : 'none',
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: 6,
+                }}
+              >
+                <Sparkles size={14} /> Free Demo
+              </button>
+              <button
+                type="button"
+                onClick={() => openPaywallModal()}
+                style={{
+                  padding: '6px 14px',
+                  borderRadius: 8,
+                  fontSize: 13,
+                  fontWeight: 600,
+                  border: 'none',
+                  cursor: 'pointer',
+                  transition: 'all .2s ease',
+                  background: tier === 'premium' ? '#f3e8ff' : 'transparent',
+                  color: tier === 'premium' ? '#6b21a8' : '#64748b',
+                  boxShadow: tier === 'premium' ? '0 2px 6px rgba(192,132,252,0.3)' : 'none',
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: 6,
+                }}
+              >
+                <Crown size={14} color="#94a3b8" /> Premium <Lock size={12} style={{ opacity: 0.7 }} />
+              </button>
+            </div>
           </div>
-        </div>
 
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-          <button
-            type="button"
-            onClick={openPaywallModal}
-            style={{
-              fontSize: 12.5,
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+            <button
+              type="button"
+              onClick={openPaywallModal}
+              style={{
+                fontSize: 12.5,
+                fontWeight: 600,
+                padding: '6px 14px',
+                borderRadius: 8,
+                background: '#fef3c7',
+                color: '#92400e',
+                border: '1px solid #fde68a',
+                cursor: 'pointer',
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: 6,
+                boxShadow: '0 2px 6px rgba(217,119,6,0.2)',
+              }}
+            >
+              <Crown size={13} color="#d97706" /> Premium Tier 🔒
+            </button>
+
+            <div style={{
+              fontSize: 12,
               fontWeight: 600,
-              padding: '6px 14px',
+              padding: '4px 10px',
               borderRadius: 8,
-              background: '#fef3c7',
-              color: '#92400e',
-              border: '1px solid #fde68a',
-              cursor: 'pointer',
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: 6,
-              boxShadow: '0 2px 6px rgba(217,119,6,0.2)',
-            }}
-          >
-            <Crown size={13} color="#d97706" /> Premium Tier 🔒
-          </button>
-
-          <div style={{
-            fontSize: 12,
-            fontWeight: 600,
-            padding: '4px 10px',
-            borderRadius: 8,
-            background: activeLimit.badgeBg,
-            color: activeLimit.badgeColor,
-            border: `1px solid ${activeLimit.badgeColor}33`,
-          }}>
-            ⚡ Free Demo: Max 5 mins · 50 MB
+              background: activeLimit.badgeBg,
+              color: activeLimit.badgeColor,
+              border: `1px solid ${activeLimit.badgeColor}33`,
+            }}>
+              ⚡ Free Demo: Max 5 mins · 50 MB
+            </div>
           </div>
         </div>
-      </div>
+      ) : (
+        <div style={{
+          marginBottom: 18,
+          padding: '10px 14px',
+          background: '#f0fdf4',
+          borderRadius: 10,
+          border: '1px solid #bbf7d0',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          fontSize: 13,
+          color: '#0f766e',
+          fontWeight: 600,
+        }}>
+          <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+            <Sparkles size={14} color="#0d9488" /> Testing Mode Active — No File Size or Duration Limits
+          </span>
+        </div>
+      )}
 
       {/* SMRS file badge */}
       {isSmrsFile && (
@@ -560,19 +585,25 @@ export default function AudioUpload({ languages, onComplete, preloadedFile, onPr
 
       <div style={{ marginTop: 20, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
         <div style={{ fontSize: 12.5, color: '#64748b' }}>
-          Active Tier: <strong style={{ color: activeLimit.badgeColor }}>{activeLimit.name}</strong>
+          {DISABLE_TIER_LIMITS ? (
+            <>Mode: <strong style={{ color: '#0d9488' }}>Unlimited Testing</strong></>
+          ) : (
+            <>Active Tier: <strong style={{ color: activeLimit.badgeColor }}>{activeLimit.name}</strong></>
+          )}
         </div>
-        <Button onClick={process} disabled={!file || busy || (!!error && isLimitError)}>
+        <Button onClick={process} disabled={!file || busy || (!DISABLE_TIER_LIMITS && !!error && isLimitError)}>
           {busy ? 'Processing…' : 'Process Audio'}
         </Button>
       </div>
 
       {/* Interactive Payment Checkout Modal */}
-      <PaywallModal
-        isOpen={showPaywall}
-        onClose={() => setShowPaywall(false)}
-        limitReason={error}
-      />
+      {!DISABLE_TIER_LIMITS && (
+        <PaywallModal
+          isOpen={showPaywall}
+          onClose={() => setShowPaywall(false)}
+          limitReason={error}
+        />
+      )}
     </Card>
   );
 }
